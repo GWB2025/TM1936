@@ -37,32 +37,6 @@ class TestPullInDropOut:
         assert result.at("v(out)", 1e-3) < 1.0
 
 
-class TestPhotoRead:
-    """Deck: the §4.2 read chain, cell → photo relay → symbol relay S.
-
-    The selenium cell is a current source (dark 30 µA, bright 300 µA) working
-    the sensitive photo relay, whose contact operates S from the 24 V bus.
-
-    Acceptance (§7 Phase 1): S released in the dark, operated in the bright,
-    released again in the dark, and operated again on the second bright
-    window — clean, repeatable switching with hysteresis between the levels.
-    """
-
-    def test_symbol_relay_follows_illumination(self, run_deck) -> None:
-        result = run_deck("photoread.cir", "photoread.out")
-        assert result.at("v(out)", 25e-3) < 1.0  # dark: S released
-        assert result.at("v(out)", 120e-3) > 18.0  # bright: S operated
-        assert result.at("v(out)", 220e-3) < 1.0  # dark again: S released
-        assert result.at("v(out)", 290e-3) > 18.0  # bright again: repeatable
-
-    def test_response_is_prompt(self, run_deck) -> None:
-        """S must operate well inside the READ beat's dwell (< 25 ms)."""
-        result = run_deck("photoread.cir", "photoread.out")
-        t_on = result.first_crossing("v(out)", 12.0, rising=True)
-        assert t_on is not None
-        assert 50e-3 < t_on < 75e-3
-
-
 class TestLatch:
     """Deck: start button pulsed 10–30 ms; stop contact opens 200–250 ms.
 

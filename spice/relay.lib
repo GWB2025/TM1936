@@ -28,19 +28,6 @@ W1 com nc Vsense WBREAK
 .model WBREAK CSW(IT=22m IH=10m RON=1e9 ROFF=0.05)
 .ends RELAY_B
 
-* --- Sensitive photo relay (read chain, section 4.2) -----------------------
-* Telegraph-type milliamp-class relay worked by the selenium cell:
-* low-resistance high-turns coil, operates at 200 uA, releases at 80 uA.
-* Replace the thresholds with Phase 1 bench measurements of the real
-* cell-and-relay pair under the actual lamp and tape surfaces.
-.subckt RELAY_PHOTO coilp coiln com no
-Rcoil coilp n1 500
-Lcoil n1 n2 2
-Vsense n2 coiln DC 0
-W1 com no Vsense WPHOTO
-.model WPHOTO CSW(IT=140u IH=60u RON=0.5 ROFF=1e9)
-.ends RELAY_PHOTO
-
 * --- Form C (changeover, break-before-make) --------------------------------
 * The break side lets go slightly before the make side takes hold
 * (offset thresholds), as real transfer springsets do.
