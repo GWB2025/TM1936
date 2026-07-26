@@ -1,0 +1,31 @@
+Phase 2 - the self-holding latch (design document, section 4.3)
+* vcc --[stop, normally closed]-- b --[start button]----+-- h --[coil]-- 0
+*                                   \--[own make contact]-+
+* Start button closes 10-30 ms; stop contact opens 200-250 ms then recloses.
+* Acceptance: operates on start, holds long after, releases on stop, and
+* stays released once stop recloses.
+.include relay.lib
+
+Vcc vcc 0 DC 24
+
+* stop contact: control starts high (closed), dips low 200-250 ms (open)
+Vstopc stopc 0 PULSE(5 0 200m 0.1m 0.1m 50m 1)
+Sstop  vcc b stopc 0 SBTN
+
+* start button: control high (closed) 10-30 ms
+Vstartc startc 0 PULSE(0 5 10m 0.1m 0.1m 20m 1)
+Sstart b h startc 0 SBTN
+
+* the relay: coil h->0, own make contact bridges b->h as the hold path
+Xrel h 0 b h RELAY_A
+
+.model SBTN SW(VT=2.5 VH=1 RON=0.05 ROFF=1e9)
+
+.control
+set wr_singlescale
+set wr_vecnames
+tran 0.1m 400m uic
+wrdata latch.out v(h)
+quit
+.endc
+.end

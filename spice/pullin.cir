@@ -1,0 +1,19 @@
+Phase 1 - pull-in / drop-out characterisation of RELAY_A
+* A slow triangular ramp (quasi-static against tau = 1 ms) across the coil;
+* the contact switches a 24 V lamp circuit. The pytest harness reads the
+* ramp voltage at the instants the lamp lights and goes out.
+.include relay.lib
+
+Vramp ctrl 0 PWL(0 0 250m 24 500m 0)
+Xrel  ctrl 0 vlamp out RELAY_A
+Vlamp vlamp 0 DC 24
+Rout  out 0 1k
+
+.control
+set wr_singlescale
+set wr_vecnames
+tran 0.2m 500m uic
+wrdata pullin.out v(ctrl) v(out)
+quit
+.endc
+.end

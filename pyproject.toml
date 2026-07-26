@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turing1936"
+version = "0.1.0"
+description = "A LEGO Turing machine with a 1936-technology relay controller: behavioural, structural and electrical models"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Gordon Brindle" }]
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "spice: electrical tests that require ngspice on the PATH",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "D"]
+# D203/D213: incompatible pairs; D105/D107: dunder/init docstrings add noise;
+# N818: exception names like MaxStepsExceeded read better than ...Error here.
+ignore = ["D203", "D213", "D105", "D107", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test names are the specification; docstrings live at module/class level.
+"tests/**" = ["D101", "D102", "D103", "D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

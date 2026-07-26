@@ -1,0 +1,55 @@
+* relay.lib - telephone-type relay subcircuits (design document, section 6.1)
+*
+* Coil: 500 ohm + 0.5 H (24 V nominal telephone relay, tau = 1 ms,
+* steady-state coil current 48 mA).
+* Contact: current-controlled switch sensing true coil current, with
+* hysteresis - the essential relay nonlinearity:
+*   operates when I >= IT + IH = 32 mA (~16 V across the coil, ~2/3 nominal)
+*   releases when I <= IT - IH = 12 mA (~6 V, ~1/4 nominal)
+* After bench characterisation (Phase 1) replace these three numbers with
+* the measured values for your relays.
+
+* --- Form A (make contact) -------------------------------------------------
+.subckt RELAY_A coilp coiln com no
+Rcoil coilp n1 500
+Lcoil n1 n2 0.5
+Vsense n2 coiln DC 0
+W1 com no Vsense WMAKE
+.model WMAKE CSW(IT=22m IH=10m RON=0.05 ROFF=1e9)
+.ends RELAY_A
+
+* --- Form B (break contact) ------------------------------------------------
+* Same sensing, inverted contact: RON/ROFF exchanged.
+.subckt RELAY_B coilp coiln com nc
+Rcoil coilp n1 500
+Lcoil n1 n2 0.5
+Vsense n2 coiln DC 0
+W1 com nc Vsense WBREAK
+.model WBREAK CSW(IT=22m IH=10m RON=1e9 ROFF=0.05)
+.ends RELAY_B
+
+* --- Sensitive photo relay (read chain, section 4.2) -----------------------
+* Telegraph-type milliamp-class relay worked by the selenium cell:
+* low-resistance high-turns coil, operates at 200 uA, releases at 80 uA.
+* Replace the thresholds with Phase 1 bench measurements of the real
+* cell-and-relay pair under the actual lamp and tape surfaces.
+.subckt RELAY_PHOTO coilp coiln com no
+Rcoil coilp n1 500
+Lcoil n1 n2 2
+Vsense n2 coiln DC 0
+W1 com no Vsense WPHOTO
+.model WPHOTO CSW(IT=140u IH=60u RON=0.5 ROFF=1e9)
+.ends RELAY_PHOTO
+
+* --- Form C (changeover, break-before-make) --------------------------------
+* The break side lets go slightly before the make side takes hold
+* (offset thresholds), as real transfer springsets do.
+.subckt RELAY_C coilp coiln com no nc
+Rcoil coilp n1 500
+Lcoil n1 n2 0.5
+Vsense n2 coiln DC 0
+Wmake com no Vsense WCM
+Wbreak com nc Vsense WCB
+.model WCM CSW(IT=24m IH=10m RON=0.05 ROFF=1e9)
+.model WCB CSW(IT=18m IH=10m RON=1e9 ROFF=0.05)
+.ends RELAY_C
