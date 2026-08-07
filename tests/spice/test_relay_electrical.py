@@ -37,6 +37,40 @@ class TestPullInDropOut:
         assert result.at("v(out)", 1e-3) < 1.0
 
 
+class TestElectricEye:
+    """Deck: the §4.2 read chain, solar cell → eye relay → symbol relay S.
+
+    The cell is a current source (beam blocked 0.2 mA, beam clear 10 mA)
+    working the eye relay directly; its contact operates S from the 24 V bus.
+
+    Acceptance (§7 Phase 1): S released with the beam blocked, operated with
+    it clear, released when blocked again, and operated again on the second
+    clear window — clean, repeatable switching with hysteresis between the
+    levels, i.e. real margin in both directions.
+    """
+
+    def test_symbol_relay_follows_the_beam(self, run_deck) -> None:
+        result = run_deck("eyeread.cir", "eyeread.out")
+        assert result.at("v(out)", 25e-3) < 1.0  # blocked: S released
+        assert result.at("v(out)", 120e-3) > 18.0  # clear: S operated
+        assert result.at("v(out)", 220e-3) < 1.0  # blocked again: S released
+        assert result.at("v(out)", 290e-3) > 18.0  # clear again: repeatable
+
+    def test_response_is_prompt(self, run_deck) -> None:
+        """S must operate well inside the READ beat's dwell (< 25 ms)."""
+        result = run_deck("eyeread.cir", "eyeread.out")
+        t_on = result.first_crossing("v(out)", 12.0, rising=True)
+        assert t_on is not None
+        assert 50e-3 < t_on < 75e-3
+
+    def test_cell_voltage_is_within_a_mini_panel_capability(
+        self, run_deck
+    ) -> None:
+        """The lit cell node must stay below ~5 V (a 5 V-class panel)."""
+        result = run_deck("eyeread.cir", "eyeread.out")
+        assert max(result.traces["v(pc)"]) < 5.0
+
+
 class TestLatch:
     """Deck: start button pulsed 10–30 ms; stop contact opens 200–250 ms.
 
