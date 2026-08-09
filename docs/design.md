@@ -1,16 +1,20 @@
 # A Turing Machine in the Spirit of 1936
 
-**Design document — third edition**
-*Prepared for Gordon Brindle · July 2026*
+**Design document — fifth edition**
+*Prepared for Gordon Brindle · August 2026*
 
 *Edition history. The first edition replaced the NXT brick and its sensing
 and actuation with fully electromechanical equivalents. The second edition
-narrowed the scope to the brick alone, keeping the NXT motors and sensors
-behind a "surrogate brick" port panel with a selenium-photocell read chain.
-The third edition **reverts, for simplicity, to the first-edition
-architecture**: contact-feeler reading, solenoid writing, an
-escapement-stepped tape past a fixed head. The surrogate-brick variant is
-preserved as Appendix C for reference.*
+narrowed the scope to the brick alone (the "surrogate brick"); the third
+reverted to the first for simplicity; a fourth (electric-eye read head) was
+drafted and withdrawn in favour of the contact feeler. This **fifth edition
+aligns the document with Gordon's Studio 2.0 model** of the machine: the
+MOVE and WRITE actions are performed by the model's two motor stations —
+a rack-and-pinion tape drive and a motorised bit-flipper — in place of the
+escapement magnets and write solenoids, which are preserved as Appendix C.
+Reading remains by contact feeler, to be built on the writer's bridge.
+Measured geometry from the model (LDraw export, 9 August 2026) is
+incorporated throughout.*
 
 ---
 
@@ -69,6 +73,17 @@ Where this document says "as in the original", treat it as provisional; a
 saved copy or photographs of the page would let us true it up. Nothing in the
 1936 controller design depends on those details.
 
+The mechanics, however, are no longer provisional at all: **Gordon's Studio
+2.0 model is the ground truth**, and this edition is written to it. Measured
+from the LDraw export: cell pitch 4 studs (80 LDU, 32 mm); a 16-cell tape
+roughly 38 studs long carrying a continuous 40-stud gear rack on its
+underside; a 32-cell rail and bridge assembly about 106 studs long on
+trestles, giving the tape free travel for all 16 cells to pass the head;
+two NXT motors — the tape-drive station gearing into the rack near the
+rail's centre, and the writer ("twiddle stick") on a bridge about 16 studs
+to its right; bits as pivoted black levers on friction pins at each cell,
+standing proud of the tape in one state and lying flat in the other.
+
 ---
 
 ## 2. The machine being built
@@ -80,7 +95,7 @@ A single-tape, two-symbol Turing machine:
 | Alphabet | {0, 1}, blank = 0 | Matches the original's binary cells; two-position mechanical bit is trivially bistable |
 | States | up to 8 (3-bit relay register) + HALT | Enough for the classic demonstration programmes; 3 relays keep the decoder small |
 | Moves | Left, Right (one cell per step) | Standard |
-| Tape | 16 cells initially, extensible in 8-cell modules | Finite, as in the original; the design imposes no upper limit beyond bench length |
+| Tape | 16 cells at 4-stud (32 mm) pitch on a 32-cell rail | As modelled in Studio 2.0; the rail gives the full tape free travel past the fixed head |
 | Speed | one full step every 2–4 seconds | Set by the camshaft; watchable, and gentle on contacts |
 
 Target demonstration programmes, in order of ambition: unary increment,
@@ -102,8 +117,8 @@ neighbours:
                                │ patch cords + rectifiers
 ┌──────────────┐   ┌───────────┴───────────────┐   ┌──────────────────┐
 │  READ HEAD   │──▶│   RELAY CONTROLLER        │──▶│  WRITE + DRIVE   │
-│  contact     │   │  symbol latch · state     │   │  solenoids,      │
-│  feeler      │   │  register · decoder tree  │   │  escapement,     │
+│  contact     │   │  symbol latch · state     │   │  writer motor,   │
+│  feeler      │   │  register · decoder tree  │   │  rack-drive      │
 └──────┬───────┘   │  · bus relays             │   │  motor           │
        │           └───────────┬───────────────┘   └────────┬─────────┘
        │                       │                            │
@@ -126,11 +141,14 @@ One Turing step = one revolution of the camshaft, in five beats:
 2. **DECODE & PLAN** — the decoder tree (contacts on the state register and
    on S) feeds exactly one of 16 plugboard jacks; the patch cords operate the
    action bus relays (write, move, pending-next-state), which latch.
-3. **WRITE** — a cam contact fires the raise or lower solenoid if the
-   latched write order differs from the bit under the head.
-4. **MOVE** — the escapement magnet steps the tape carriage one cell pitch
-   left or right; a detent contact confirms arrival and *interlocks* the
-   camshaft — it will not pass this beat until the tape is seated.
+3. **WRITE** — if the latched write order differs from the bit just read, a
+   cam contact runs the **writer motor** until the write-index contact
+   signals one complete flip of the twiddle stick; the beat is skipped
+   entirely when no change is ordered.
+4. **MOVE** — the **rack-drive motor** runs left or right per ML/MR until
+   the cell-index contact closes at the next 4-stud pitch and the detent
+   seats; that contact *interlocks* the camshaft — it will not pass this
+   beat until the tape has arrived.
 5. **TRANSFER & RESET** — with the decoder disconnected by a cam contact,
    the pending-state relays are copied into the state register, all latches
    are released, and the cycle repeats — unless the HALT bus relay has
@@ -148,26 +166,31 @@ executed with 1920s parts.
 
 ### 4.1 Tape and cells
 
-**Moving tape, fixed head.** The original moves parts under NXT control with
-trailing cables to the brick. With an electromechanical head (feeler springs,
-two solenoids) a travelling head would drag a loom of a dozen wires; instead
-the head, solenoids and all wiring are **fixed to the frame**, and the tape
-is a rigid LEGO carriage running on rails beneath them. This is the single
-biggest departure from the original, and it is pure engineering gain.
+**Moving tape, fixed head — as built in the Studio model.** The tape is a
+rigid 16-cell carriage running along a 32-cell rail-and-bridge assembly on
+trestles; the head stations (writer, and the feeler to come) and all wiring
+are **fixed to the frame**, so nothing electrical travels. The rail's length
+— about 106 studs against the tape's 38 — gives the full tape free passage
+under the head in both directions.
 
-Each **cell** is a bistable mechanical bit on a 4-stud (32 mm) pitch: a
-short LEGO lever/axle that is either **raised (1)** or **lowered (0)**, held
-in whichever position it last took by an over-centre spring (a rubber band
-across a pivot — crude, cheap, and genuinely bistable, so the tape holds its
-contents with the power off, like a punched tape would). Sixteen cells on a
-studded beam make the first tape; further 8-cell modules clip on the ends.
+Each **cell** is a mechanical bit on a 4-stud (32 mm) pitch: a pivoted
+black lever on a friction pin that either **stands proud (1)** or **lies
+flat (0)** — Kong's arrangement, held in position by pin friction, so the
+tape keeps its contents with the power off, like a punched tape would.
+(Should friction prove marginal after many flips, an over-centre rubber
+band per cell makes the bit positively bistable — a documented upgrade,
+not a present need.)
 
-**Stepping.** The carriage is stepped by a ratchet-and-pawl **escapement**:
-one solenoid pulse advances it exactly one pitch; a second pawl set, driven
-by the other direction magnet, steps it back. A sprung detent drops into a
-notch at each pitch and closes the **detent contact** — the interlock signal
-for beat 4. End-of-tape stops close **limit contacts** that halt the machine
-with an alarm lamp rather than derailing the carriage.
+**Stepping.** The tape carries a continuous **gear rack** (40 studs) on its
+underside; the **rack-drive motor** near the rail's centre gears into it
+and runs, in either direction, under relay control. Precision comes from
+mechanics, not the motor: a sprung **detent** drops into an index feature
+at each 4-stud pitch, and a **cell-index contact** closes only when seated
+— the interlock signal for beat 4. The row of stub pins already spaced at
+cell pitch along the tape's flank is a ready-made index track for the
+detent lever to ride. End-of-tape stops close **limit contacts** that halt
+the machine with an alarm lamp rather than driving the rack off its
+pinion.
 
 ### 4.2 Read head — the contact feeler
 
@@ -181,6 +204,16 @@ the carriage can move freely.
 
 No amplifier, no photocell, no calibration: a bit is a lump of plastic and
 reading it is feeling for the lump.
+
+**Placement — on the writer's bridge.** Read and write must act on the
+*same cell*: the machine reads a cell, then may overwrite that very cell in
+the same step, so a feeler offset from the twiddle stick by even one cell
+would break the cycle. The feeler gantry therefore mounts on (or hard
+against) the writer's bridge, probing the cell the twiddle stick flips.
+The bridge tower in the Studio model has room for the pivot and the cam
+lift; the geometry to verify in Studio is a few millimetres of decisive
+overtravel on a standing bit, clear air over a flat one, and full lift
+clearance before the rack drive runs.
 
 ### 4.3 Relay controller
 
@@ -242,10 +275,20 @@ order (READ, DECODE, WRITE, MOVE, TRANSFER/RESET), with generous dwell and
 guaranteed non-overlap between DECODE-feed and TRANSFER (the two contacts
 whose overlap would cause the state race).
 
-Two interlocks gate the shaft, implemented as relay-held motor control:
+**Motor stations.** The two NXT motors of the Studio model are driven as
+dumb DC machines from a 9 V motor bus through relay contacts: the
+rack-drive motor through a run relay and a reversing contactor (a DPDT
+relay swapping armature polarity for left/right), the writer motor through
+a run relay only. No encoder wire on either is connected to anything;
+position truth comes from the index contacts.
 
-- the **move interlock** — the shaft may not leave beat 4 until the tape
-  detent contact has closed;
+Three interlocks gate the shaft, implemented as relay-held motor control:
+
+- the **write interlock** — beat 3 holds until the write-index contact
+  reports one complete twiddle-stick revolution (and is skipped when
+  neither W1 nor W0 differs from the bit read);
+- the **move interlock** — the shaft may not leave beat 4 until the
+  cell-index contact has closed with the detent seated;
 - the **halt interlock** — if HALT latched in beat 2, the shaft completes
   the revolution and the motor circuit opens at top-dead-centre.
 
@@ -256,11 +299,13 @@ correct way to demonstrate the machine to an audience, one beat at a time.
 
 ### 4.6 Power
 
-A single 24 V DC bus (Post Office exchange practice; relays and solenoids for
-24 V are plentiful). Period-correct supply is a mains transformer with a
-metal-rectifier stack; a large capacitor is not even required — relays do
-not mind ripple. During development an ordinary bench PSU is used, since the
-supply is outside the "brains" and offends nobody. Every coil and every
+Two rails from one transformer with taps (Post Office exchange practice):
+a **24 V DC relay bus** for the controller and plugboard, and a **9 V DC
+motor bus** for the three NXT motors (their design voltage). Period-correct
+supply is a mains transformer with a metal-rectifier stack; a large
+capacitor is not even required — relays do not mind ripple. During
+development an ordinary bench PSU is used, since the supply is outside the
+"brains" and offends nobody. Every coil and every
 inductive contact load gets an **RC spark-quench network** across the
 breaking contact (typically 100 Ω + 0.1 µF) — 1930s practice, and it is what
 keeps the contacts alive.
@@ -276,13 +321,12 @@ keeps the contacts alive.
 | Pending register P1–P3 | 3 | |
 | Bus relays W1 W0 ML MR HALT | 5 | |
 | Decoder repeaters | 3 | as springset budget requires |
-| Sequencer/interlock/alarm | 5 | motor hold, move interlock, halt, alarm, spare |
-| **Relays total** | **20** | **buy 30**: spares matter more than pounds |
-| Solenoids: write-raise, write-lower | 2 | ~24 V pull type, short stroke |
-| Escapement magnets: left, right | 2 | |
-| DC motor (camshaft) | 1 | NXT motor as dumb DC |
+| Sequencer/interlock/alarm | 5 | motor hold, write & move interlocks, halt, alarm |
+| Motor control: drive run, drive reverse, writer run | 3 | reversing contactor is a DPDT relay |
+| **Relays total** | **23** | **buy 30**: spares matter more than pounds |
+| DC motors | 3 | the model's rack-drive and writer motors, plus the camshaft — NXT motors as dumb DC |
 | Copper-oxide rectifiers (or Si stand-ins) | ~50 | one per cord; ~3 cords × 16 rules |
-| Micro/limit/detent contact sets | ~8 | detent, 2 end stops, feeler, cam beats |
+| Micro/limit/index contact sets | ~9 | cell index/detent, write index, 2 end stops, feeler, cam beats |
 
 Suggested relay: genuine **BPO 3000-type** from surplus dealers for the
 final machine (they are the 1936 article, and beautiful); **Omron MY4 24 VDC**
@@ -328,8 +372,8 @@ switches sensing true coil current with **hysteresis** for pull-in (~16 V
 equivalent) and drop-out (~6 V) — the essential nonlinearity of a relay.
 Form-A (make), form-B (break) and form-C (changeover, break-before-make via
 offset thresholds) variants live in `spice/relay.lib`. Cords' rectifiers are
-standard diode models; solenoids are bigger R–L; cam contacts are
-`PULSE`-driven switches.
+standard diode models; the motors are R–L loads behind the run and
+reversing contacts; cam contacts are `PULSE`-driven switches.
 
 Each electrical test is a `.cir` deck run in batch mode (`ngspice -b`) from a
 pytest harness that parses `wrdata` output and asserts numerically: pull-in
@@ -372,16 +416,22 @@ spice sneak-path test — a three-cord configuration that falsely operates a
 bus *without* rectifiers and is clean *with* them (the test that justifies
 every rectifier you solder).
 
-**Phase 5 — Sequencer.** Camshaft beat contacts (modelled as timed switches),
-move and halt interlocks. *Accept:* structural full-cycle test: beats fire in
-order, DECODE and TRANSFER never overlap, cycle stalls until detent closes,
-HALT stops at top-dead-centre.
+**Phase 5 — Sequencer and motor drive.** Camshaft beat contacts (modelled
+as timed switches), write/move/halt interlocks, and the motor-control
+relays: run relays and the reversing contactor into a motor-like R–L load.
+*Accept:* structural full-cycle test: beats fire in order, DECODE and
+TRANSFER never overlap, the cycle stalls until the index contacts close,
+HALT stops at top-dead-centre; spice test of the contactor reversing
+cleanly with spark-quench across its contacts.
 
-**Phase 6 — Mechanics.** LEGO: one tape cell (bistable, ~10⁴ flip endurance
-by hand), feeler reads it, solenoids flip it, escapement steps a 4-cell
-carriage against the detent. This phase is bench-test only — crank and lamp
-board. *Accept:* 100 consecutive hand-cranked read/write/move beats without a
-misread or half-step.
+**Phase 6 — Mechanics.** Built from the Studio model: the feeler gantry
+added to the writer's bridge, the detent and cell-index contact fitted to
+the drive station, the write-index contact to the twiddle stick, limit
+stops at the rail ends. Bench-test only — crank and lamp board, motors
+jogged from a button box before any relay drives them. *Accept:* 100
+consecutive read/write/move beats without a misread, a missed flip, a
+half-step or an overrun; ~10⁴ bit flips without a cell losing its
+friction hold.
 
 **Phase 7 — Integration.** Controller rack + plugboard + head + 16-cell
 tape + motor. Programmes in increasing order: unary increment, unary
@@ -400,12 +450,23 @@ software and the machine are then two executions of the same artefact.
 - **Contact reliability at the feeler** is the classic weakness of
   touch-reading; teleprinters solved it with twin contacts in parallel and
   wiping action. Adopt both if misreads appear in Phase 6.
-- **Escapement bounce** — the carriage must settle within the MOVE dwell;
-  if not, lengthen the dwell (slower camshaft) or stiffen the detent.
+- **Drive overrun** — the rack motor must stop within the detent's capture
+  range once the index contact opens the run relay; motor inertia says run
+  it slowly (gear it down, or series resistance) and let the detent do the
+  final placement. If overrun persists, a dynamic-braking contact (shorting
+  the armature through a resistor on stop) is period practice and one relay
+  contact.
+- **Index contact bounce** — the interlocks must see one clean closure per
+  pitch/flip; wiping contacts plus the RC quench across the sensing relay
+  coil tame it, and the camshaft dwell absorbs settling time.
+- **Same-cell alignment** — feeler and twiddle stick must agree on which
+  cell they address (§4.2); fix it in Studio before building, and make it a
+  Phase 6 acceptance check.
 - **Springset budget** on small relays may force more repeaters than
   budgeted; the MY4's 4 poles make this manageable in development.
-- **The original page** should be recovered (screenshot or saved HTML) to
-  confirm cell pitch, tape length and any mechanism worth copying outright.
+- **The original page** remains unrecovered, but matters less now: the
+  Studio model is the mechanical ground truth, and its geometry is
+  measured into this edition.
 - **Uniselector upgrade** — state register and decoder could later be
   replaced by a single uniselector for a more exchange-like machine; the
   plugboard interface is unchanged. Deferred.
@@ -431,6 +492,19 @@ machine's most delicate circuit, and the festoon loom to a travelling head
 its least tidy construction), but it remains a sound, tested design: the
 `RELAY_PHOTO` model and `photoread.cir` deck from that edition are kept in
 the repository's history should it ever be revived.
+
+## Appendix C — solenoid actuation (first/third editions, retired)
+
+Before the Studio model fixed the mechanics, the design actuated with
+dedicated electromagnets: two short-stroke write solenoids (raise/lower)
+fired by cam contacts, and a ratchet-and-pawl escapement stepping the
+carriage one pitch per magnet pulse, direction chosen by a second pawl set.
+Its virtues are inherent single-step precision (an escapement cannot
+overrun) and no motor control relays; its costs are four extra
+electromagnets and rebuilding two stations the model already has. Retired
+in favour of the model's motor stations; the interlock discipline (index
+contacts gating the camshaft) is identical in both, so the controller is
+unchanged if this variant is ever revisited.
 
 ## Sources
 
