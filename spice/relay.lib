@@ -28,21 +28,6 @@ W1 com nc Vsense WBREAK
 .model WBREAK CSW(IT=22m IH=10m RON=1e9 ROFF=0.05)
 .ends RELAY_B
 
-* --- Eye relay (electric-eye read head, section 4.2) -----------------------
-* Milliamp-class sensitive relay worked directly by the solar cell
-* (modern equivalent of a reed/signal relay in the 1930s "light relay"
-* topology): operates at 6 mA, releases at 2.5 mA. Replace the thresholds
-* with Phase 1 bench measurements of the real cell-and-relay pair in the
-* real gantry.
-.subckt RELAY_EYE coilp coiln com no
-* 500 ohm / 50 mH: reed-relay class, far less iron than a 3000-type
-Rcoil coilp n1 500
-Lcoil n1 n2 0.05
-Vsense n2 coiln DC 0
-W1 com no Vsense WEYE
-.model WEYE CSW(IT=4.25m IH=1.75m RON=0.5 ROFF=1e9)
-.ends RELAY_EYE
-
 * --- Form C (changeover, break-before-make) --------------------------------
 * The break side lets go slightly before the make side takes hold
 * (offset thresholds), as real transfer springsets do.
