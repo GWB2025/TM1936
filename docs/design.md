@@ -1,6 +1,6 @@
 # A Turing Machine in the Spirit of 1936
 
-**Design document — fifth edition**
+**Design document — sixth edition**
 *Prepared for Gordon Brindle · August 2026*
 
 *Edition history. The first edition replaced the NXT brick and its sensing
@@ -14,7 +14,11 @@ a rack-and-pinion tape drive and a motorised bit-flipper — in place of the
 escapement magnets and write solenoids, which are preserved as Appendix C.
 Reading remains by contact feeler, to be built on the writer's bridge.
 Measured geometry from the model (LDraw export, 9 August 2026) is
-incorporated throughout.*
+incorporated throughout. The **sixth edition** adopts Gordon's choice of
+standard relay: the modern 5 V miniature signal relay (YONGNENG
+YX103-05VDC-1CS) in place of period GPO types, with the relay bus dropping
+from 24 V to 5 V and the budget restated in single-changeover coils
+(§5).*
 
 ---
 
@@ -130,7 +134,7 @@ neighbours:
                     │  camshaft, 5 beats + interlocks
                     └─────────────────────────────┘
                     ┌─────────────────────────────┐
-                    │  POWER: 24 V DC supply       │
+                    │  POWER: 5 V relay + 9 V motor│
                     └─────────────────────────────┘
 ```
 
@@ -226,7 +230,7 @@ The heart of the machine, on a rack (or plywood panel) of telephone relays.
 - **Pending register P1 P2 P3** — 3 relays set from the plugboard's
   next-state buses during beat 2, copied into Q during beat 5.
 - **Decoder tree** — a pyramid of changeover (form-C) contacts on Q1, Q2,
-  Q3 and S: a single 24 V feed enters the root and emerges on exactly one of
+  Q3 and S: a single 5 V feed enters the root and emerges on exactly one of
   16 output lines, one per (state, symbol) pair. A changeover tree is
   naturally one-hot and needs no rectifiers *within* the tree. It requires
   4 changeover springsets on each of Q1–Q3 and 8 on S's level — where a relay
@@ -299,40 +303,75 @@ correct way to demonstrate the machine to an audience, one beat at a time.
 
 ### 4.6 Power
 
-Two rails from one transformer with taps (Post Office exchange practice):
-a **24 V DC relay bus** for the controller and plugboard, and a **9 V DC
-motor bus** for the three NXT motors (their design voltage). Period-correct
-supply is a mains transformer with a metal-rectifier stack; a large
-capacitor is not even required — relays do not mind ripple. During
-development an ordinary bench PSU is used, since the supply is outside the
-"brains" and offends nobody. Every coil and every
-inductive contact load gets an **RC spark-quench network** across the
-breaking contact (typically 100 Ω + 0.1 µF) — 1930s practice, and it is what
-keeps the contacts alive.
+Two rails (the two-tap transformer of exchange practice, or simply two
+bench supplies): a **5 V DC relay bus** for the controller and plugboard —
+the coil voltage of the chosen relays — and a **9 V DC motor bus** for the
+three NXT motors (their design voltage). Budget the 5 V rail generously:
+parallel-coil groups mean twenty-odd coils can be up at once, so a 5 V,
+3 A supply gives comfortable headroom. The supply is outside the "brains"
+and offends nobody, so any bench PSU serves during development.
+
+Contact protection, the 5 V way: a **flyback diode across every coil**
+(the modern equivalent of the exchange engineer's spark-quench, and
+already admitted as the copper-oxide rectifier's descendant) tames the
+inductive kick; an RC network (100 Ω + 0.1 µF) across contacts that break
+the motor circuits handles the heavier loads. At 5 V, contact arcing is a
+far smaller enemy than it was at 24 V — one of the quiet benefits of
+Gordon's relay choice.
 
 ---
 
 ## 5. Relay and actuator budget
 
-| Item | Qty | Notes |
-|---|---|---|
-| Symbol latch S | 1 | needs ≥8 springsets or 1 repeater |
-| State register Q1–Q3 | 3 | ≥4 changeover springsets each |
-| Pending register P1–P3 | 3 | |
-| Bus relays W1 W0 ML MR HALT | 5 | |
-| Decoder repeaters | 3 | as springset budget requires |
-| Sequencer/interlock/alarm | 5 | motor hold, write & move interlocks, halt, alarm |
-| Motor control: drive run, drive reverse, writer run | 3 | reversing contactor is a DPDT relay |
-| **Relays total** | **23** | **buy 30**: spares matter more than pounds |
-| DC motors | 3 | the model's rack-drive and writer motors, plus the camshaft — NXT motors as dumb DC |
-| Copper-oxide rectifiers (or Si stand-ins) | ~50 | one per cord; ~3 cords × 16 rules |
-| Micro/limit/index contact sets | ~9 | cell index/detent, write index, 2 end stops, feeler, cam beats |
+**The standard relay** (Gordon's choice, August 2026): **YONGNENG
+YX103-05VDC-1CS** (LCSC part C19193868) — a 5 V miniature signal relay:
+one changeover contact (SPDT), 200 mW coil (~125 Ω, 40 mA at 5 V), 3 A
+contacts, operate ~10 ms, release ~4 ms, DIP-6 package. It is the
+modern equivalent of the exchange relay under the project's rule: same
+job, same principle, no gain or logic hidden inside.
 
-Suggested relay: genuine **BPO 3000-type** from surplus dealers for the
-final machine (they are the 1936 article, and beautiful); **Omron MY4 24 VDC**
-(4-pole changeover, socketed) as cheap, plentiful development stand-ins with
-identical logical behaviour. Design and test with MY4s; re-terminate onto
-3000-types at leisure.
+One consequence restates the whole budget: the design was drawn for
+multi-pole relays (a 3000-type or MY4 offers four or more springsets),
+but the YX103 gives **one changeover per coil**. The period cure is
+already in this document — where a relay runs out of springsets, parallel
+another coil with it — so each *logical* relay simply becomes a small
+group of YX103s with their coils in parallel, acting as one. Counting
+contacts rather than relays:
+
+| Logical element | Contacts required | YX103 coils |
+|---|---|---|
+| Symbol latch S | 8 decoder tree + 1 hold + 2 write-compare | 11 |
+| State register Q1, Q2, Q3 | tree 4/2/1 + 1 hold each | 10 |
+| Pending register P1–P3 | 1 transfer + 1 hold each | 6 |
+| Bus relays W1, W0 | 1 hold + 1 compare + 1 alarm each | 6 |
+| Bus relays ML, MR | 1 hold + 1 contactor feed each | 4 |
+| Bus relay HALT | hold + motor stop + lamp | 3 |
+| Sequencer/interlocks/alarm | — | ~8 |
+| Motor control | drive run 1, reversing contactor 2, writer run 1 | 4 |
+| **Coils total** | | **~52 — buy 70** |
+| DC motors | | 3 (the model's rack-drive and writer, plus the camshaft — NXT motors as dumb DC) |
+| Cord rectifiers | one per cord, ~3 cords × 16 rules | ~50 × **Schottky** (see below) |
+| Flyback diodes | one per coil | ~70 × 1N4148 |
+| Micro/limit/index contact sets | cell index/detent, write index, 2 end stops, feeler, cam beats | ~9 |
+
+Exact coil counts get settled in the Phase 3–5 detailed schematics; buy
+seventy and stop counting — at LCSC prices the entire relay complement
+costs less than two Post Office relays at auction, and a failed unit is a
+plug-in-and-forget replacement.
+
+Three 5 V-specific engineering notes:
+
+- **Cord rectifiers must be Schottky** (e.g. 1N5819). A silicon diode's
+  ~0.7 V drop is 14 % of a 5 V bus, leaving ~4.3 V at a coil that pulls
+  in at ~3.75 V — legal but thin. A Schottky's ~0.3 V leaves ~4.7 V and
+  restores the margin.
+- **Parallel-coil currents add.** The symbol latch group is the worst
+  case: ~11 coils × 40 mA ≈ 0.45 A through the feeler's contact — well
+  within a microswitch's rating, but wire that path accordingly.
+- **Contact rating** is 3 A: ample for coils and lamps, adequate for the
+  NXT motors (well under 1 A running); parallel a second contact on the
+  reversing contactor's feed if bench measurements show stall currents
+  near the limit.
 
 ---
 
@@ -366,10 +405,11 @@ and assert identical tape and state traces.
 
 ### 6.1 ngspice modelling
 
-A relay is a subcircuit: coil = series R–L (500 Ω, 0.5 H typical for a 24 V
-telephone relay, τ ≈ 1 ms, operate in a few ms); contacts = current-controlled
-switches sensing true coil current with **hysteresis** for pull-in (~16 V
-equivalent) and drop-out (~6 V) — the essential nonlinearity of a relay.
+A relay is a subcircuit: coil = series R–L (125 Ω, ~0.1 H for the 5 V
+YX103, τ ≈ 0.8 ms electrical, ~10 ms operate including mechanics);
+contacts = current-controlled switches sensing true coil current with
+**hysteresis** for pull-in (~30 mA, ≈3.75 V equivalent) and drop-out
+(~5 mA, ≈0.6 V) — the essential nonlinearity of a relay.
 Form-A (make), form-B (break) and form-C (changeover, break-before-make via
 offset thresholds) variants live in `spice/relay.lib`. Cords' rectifiers are
 standard diode models; the motors are R–L loads behind the run and
@@ -377,7 +417,7 @@ reversing contacts; cam contacts are `PULSE`-driven switches.
 
 Each electrical test is a `.cir` deck run in batch mode (`ngspice -b`) from a
 pytest harness that parses `wrdata` output and asserts numerically: pull-in
-voltage between 14 and 18 V, drop-out between 4 and 8 V, latch still operated
+voltage between 3.2 and 4.2 V, drop-out between 0.3 and 1.2 V, latch still operated
 100 ms after the start pulse ends, released within 20 ms of the stop contact
 opening, and so on. Electrical tests are ordinary tests in the suite: `pytest`
 runs everything.
@@ -462,8 +502,11 @@ software and the machine are then two executions of the same artefact.
 - **Same-cell alignment** — feeler and twiddle stick must agree on which
   cell they address (§4.2); fix it in Studio before building, and make it a
   Phase 6 acceptance check.
-- **Springset budget** on small relays may force more repeaters than
-  budgeted; the MY4's 4 poles make this manageable in development.
+- **Coil-count creep** — the single-changeover budget of §5 is an
+  estimate; the Phase 3–5 schematics will find contacts it forgot. Buying
+  seventy relays against ~52 budgeted absorbs this; the risk is bench
+  space and wiring neatness, not money. A relay-group per DIN terminal
+  block keeps it tractable.
 - **The original page** remains unrecovered, but matters less now: the
   Studio model is the mechanical ground truth, and its geometry is
   measured into this edition.
