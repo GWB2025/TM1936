@@ -1,0 +1,65 @@
+0 Feeler Gantry - DRAFT SKELETON (companion to docs/feeler-gantry.md)
+0 Name: feeler-gantry-draft.ldr
+0 Author: Claude (draft for Gordon Brindle)
+0 // ------------------------------------------------------------------
+0 // HOW TO USE: open in Studio, copy-paste into the Turing Machine
+0 // model, then align: the local origin (0,0,0) is THE STRIKE CELL
+0 // CENTRE AT TAPE DECK LEVEL - the cell the twiddle stick flips.
+0 // Local axes: X along the tape, -Y up, Z across the tape.
+0 // ------------------------------------------------------------------
+0 // This is a POSITIONED SKELETON, not a finished build: dimensions
+0 // encode the specification (docs/feeler-gantry.md section 6); pins,
+0 // bracing and part substitutions are yours. Drawn in the LIFTED pose.
+0 // Colour legend: white = frame, red = feeler bell-crank + cup tip,
+0 // orange = lifting bail, black = pins / microswitch placeholder,
+0 // dark grey = REFERENCE BITS (delete after placement).
+0 // ------------------------------------------------------------------
+0 // REFERENCE BITS (delete these two after placing the gantry)
+0 // standing bit (1) at the strike cell: top ~67 LDU above deck
+1 8 0 -47 0 0 -1 0 1 0 0 0 0 1 6536.dat
+0 // flat bit (0) on the neighbouring cell (+80 LDU = 4 studs)
+1 8 80 -20 0 1 0 0 0 1 0 0 0 1 6536.dat
+0 // ------------------------------------------------------------------
+0 // TOWERS: two vertical 1x9 liftarms either side of the tape.
+0 // In the real build these bolt to the writer's bridge; here they
+0 // stand free at z = +/-60 (3 studs off tape centre - verify the
+0 // moving tape clears them along its whole travel).
+1 15 40 -110 60 0 -1 0 1 0 0 0 0 1 40490.dat
+1 15 40 -110 -60 0 -1 0 1 0 0 0 0 1 40490.dat
+0 // TOP CROSSBEAM: 1x7 liftarm across the towers
+1 15 40 -190 0 0 0 1 0 1 0 -1 0 0 32524.dat
+0 // crossbeam fixing pins (vertical, into tower tops)
+1 0 40 -185 60 0 -1 0 1 0 0 0 0 1 2780.dat
+1 0 40 -185 -60 0 -1 0 1 0 0 0 0 1 2780.dat
+0 // ------------------------------------------------------------------
+0 // FEELER PIVOT: axle 8 across the gantry through both towers,
+0 // 120 LDU (6 studs) above deck level
+1 72 40 -120 0 0 0 1 0 1 0 -1 0 0 3707.dat
+0 // pivot bushes either side of the bell-crank
+1 71 40 -120 20 0 0 1 0 1 0 -1 0 0 3713.dat
+1 71 40 -120 -20 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // ------------------------------------------------------------------
+0 // FEELER BELL-CRANK (drawn in the LIFTED pose, horizontal):
+0 // probe arm: 1x3 thin liftarm from pivot (x=40) to tip over the
+0 // strike cell (x=0)
+1 4 20 -120 0 1 0 0 0 1 0 0 0 1 6632.dat
+0 // cup tip: axle joiner hanging vertically at the arm's cell end;
+0 // its mouth self-centres on a standing bit's top. Lifted clearance
+0 // here: cup bottom -90, standing bit top -67 => 23 LDU (~9 mm).
+1 4 0 -110 0 0 -1 0 1 0 0 0 0 1 6536.dat
+0 // rear arm: 1x3 thin liftarm rising from the pivot; its top works
+0 // the microswitch when a standing bit arrests the probe high
+1 4 40 -150 0 0 -1 0 1 0 0 0 0 1 6632.dat
+0 // ------------------------------------------------------------------
+0 // LIFTING BAIL: axle under the probe arm, raised by the cam
+0 // (or the Phase 6 hand lever) to hold the feeler in this pose
+1 25 30 -107 0 0 0 1 0 1 0 -1 0 0 3707.dat
+1 25 30 -107 40 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // FLOOR STOP: pin marking where the falling probe arm lands when
+0 // the bit is flat (tip stays ~4 mm clear above a flat bit)
+1 0 20 -100 -30 0 0 1 0 1 0 -1 0 0 2780.dat
+0 // ------------------------------------------------------------------
+0 // MICROSWITCH placeholder (KW12-class, on its adapter plate): a
+0 // black 1x2 brick where the rear arm's top must press. Replace
+0 // with the real switch position when the plate is designed.
+1 0 60 -168 0 1 0 0 0 1 0 0 0 1 3004.dat
