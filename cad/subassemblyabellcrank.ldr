@@ -1,0 +1,24 @@
+0 Sub-assembly A - the feeler bell-crank (reference build)
+0 Name: subassembly-a-bellcrank.ldr
+0 // Main pivot axle runs along Z. -Y is up. The probe arm points along
+0 // +X (horizontal); the rear arm points up; the cup hangs mouth-down
+0 // under the probe arm's far end.
+0 // If the cup block imports gripping by the wrong hole, flip it so its
+0 // CROSS hole is on the stub and its ROUND mouth faces the floor.
+0 // ------------------------------------------------------------------
+0 // main pivot: axle 8, along Z
+1 72 0 0 0 0 0 1 0 1 0 -1 0 0 3707.dat
+0 // bushes either side of the crank
+1 71 0 0 30 0 0 1 0 1 0 -1 0 0 3713.dat
+1 71 0 0 -30 0 0 1 0 1 0 -1 0 0 3713.dat
+0 // PROBE ARM: thin 1x3, END cross-hole gripping the main axle,
+0 // arm horizontal along +X, far end 2 studs out
+1 4 20 0 10 1 0 0 0 1 0 0 0 1 6632.dat
+0 // REAR ARM: thin 1x3, END cross-hole gripping the main axle,
+0 // arm pointing straight UP, right beside the probe arm
+1 4 0 -20 -10 0 1 0 -1 0 0 0 0 1 6632.dat
+0 // stub: axle 2 through the probe arm's FAR end cross-hole, along Z
+1 71 40 0 20 0 0 1 0 1 0 -1 0 0 3704.dat
+0 // CUP: cross-block on the stub, hanging below the probe arm's tip,
+0 // round mouth facing straight down
+1 4 40 0 30 0 -1 0 1 0 0 0 0 1 6536.dat
