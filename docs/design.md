@@ -217,7 +217,10 @@ against) the writer's bridge, probing the cell the twiddle stick flips.
 The bridge tower in the Studio model has room for the pivot and the cam
 lift; the geometry to verify in Studio is a few millimetres of decisive
 overtravel on a standing bit, clear air over a flat one, and full lift
-clearance before the rack drive runs.
+clearance before the rack drive runs. The full build specification —
+mechanism, measured dimensions, electrical wiring, the Studio sign-off
+checklist and the Phase 6 acceptance tests — is
+[`docs/feeler-gantry.md`](feeler-gantry.md).
 
 ### 4.3 Relay controller
 
