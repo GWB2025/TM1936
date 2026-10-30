@@ -69,3 +69,10 @@ The design is complete to fifth edition and the mechanical layout exists as a St
 - Modelled in [BrickLink Studio](https://www.bricklink.com/v3/studio/download.page); circuits simulated with [ngspice](https://ngspice.sourceforge.io/).
 
 *LEGO® and Mindstorms® are trademarks of the LEGO Group, which does not sponsor, authorise or endorse this project.*  
+
+## AI assistance
+
+This project includes contributions developed by Gordon Brindle with assistance
+from OpenAI's ChatGPT, particularly with software implementation and
+documentation. Gordon directs the project and makes the final design and
+development decisions.
