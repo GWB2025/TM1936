@@ -8,6 +8,8 @@ Could a machine built with 1936 switching technology run a Turing programme? Thi
 
 ## Try the four-step write test
 
+[Watch the 18-second V6.1 write test on YouTube](https://www.youtube.com/watch?v=74JV9HC0hmU). The silent animation shows the yellow arm setting and clearing the flags as the Geneva drive indexes the tape.
+
 Download the [V6.1 interactive demonstration](https://raw.githubusercontent.com/GWB2025/TM1936/master/demos/Turing_Machine_V6_1_Interactive.html) and open the saved HTML file in a browser. If the link shows source text, use **Save Page As** or download the repository ZIP and open the file from `demos/`. The graphics are embedded.
 
 Start with **Write test**. Only cell 8 holds a one and cell 9 is under the head. The arm sets 9, clears 8, clears 9 and sets 8 again. After four indexes, the tape and writer are back at the start. The same demonstration also includes a tape sweep and Busy Beaver programmes. It simulates movement and reads the symbols from memory.
