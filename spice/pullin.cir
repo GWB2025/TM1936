@@ -1,5 +1,5 @@
 Phase 1 - pull-in / drop-out characterisation of RELAY_A (5 V YX103)
-* A slow triangular ramp (quasi-static against tau ~ 0.8 ms) across the
+* A slow triangular ramp (quasi-static against tau ~ 0.917 ms) across the
 * coil; the contact switches a 5 V lamp circuit. The pytest harness reads
 * the ramp voltage at the instants the lamp lights and goes out.
 .include relay.lib

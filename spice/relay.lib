@@ -2,19 +2,19 @@
 *
 * Standard relay: YONGNENG YX103-05VDC-1CS (LCSC C19193868), 5 V miniature
 * signal relay, one changeover contact, 200 mW coil.
-* Coil model: 125 ohm + 0.1 H (tau ~ 0.8 ms electrical; real operate time
-* ~10 ms including mechanics), steady-state coil current 40 mA at 5 V.
+* Coil model: ten-relay mean, 124.3 ohm + 0.114 H (tau ~ 0.917 ms).
+* Steady current ~40.2 mA at 5 V. Mechanical delay is not modelled.
 * Contact: current-controlled switch sensing true coil current, with
 * hysteresis - the essential relay nonlinearity:
-*   operates when I >= IT + IH = 30 mA (~3.75 V across the coil, 75% nominal)
-*   releases when I <= IT - IH =  5 mA (~0.6 V, ~12% nominal)
-* After bench characterisation (Phase 1) replace these numbers with the
-* measured values for your relays.
+*   operates when I >= IT + IH = 30 mA (~3.73 V across the coil, 75% nominal)
+*   releases when I <= IT - IH =  5 mA (~0.62 V, ~12% nominal)
+* Only R and L use batch measurements. Contact thresholds and hysteresis
+* remain design assumptions pending pickup and release tests.
 
 * --- Form A (make contact) -------------------------------------------------
 .subckt RELAY_A coilp coiln com no
-Rcoil coilp n1 125
-Lcoil n1 n2 0.1
+Rcoil coilp n1 124.3
+Lcoil n1 n2 0.114
 Vsense n2 coiln DC 0
 W1 com no Vsense WMAKE
 .model WMAKE CSW(IT=17.5m IH=12.5m RON=0.1 ROFF=1e9)
@@ -23,8 +23,8 @@ W1 com no Vsense WMAKE
 * --- Form B (break contact) ------------------------------------------------
 * Same sensing, inverted contact: RON/ROFF exchanged.
 .subckt RELAY_B coilp coiln com nc
-Rcoil coilp n1 125
-Lcoil n1 n2 0.1
+Rcoil coilp n1 124.3
+Lcoil n1 n2 0.114
 Vsense n2 coiln DC 0
 W1 com nc Vsense WBREAK
 .model WBREAK CSW(IT=17.5m IH=12.5m RON=1e9 ROFF=0.1)
@@ -34,8 +34,8 @@ W1 com nc Vsense WBREAK
 * The break side lets go slightly before the make side takes hold
 * (offset thresholds), as real transfer contacts do.
 .subckt RELAY_C coilp coiln com no nc
-Rcoil coilp n1 125
-Lcoil n1 n2 0.1
+Rcoil coilp n1 124.3
+Lcoil n1 n2 0.114
 Vsense n2 coiln DC 0
 Wmake com no Vsense WCM
 Wbreak com nc Vsense WCB

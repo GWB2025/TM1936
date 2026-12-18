@@ -1,2 +1,9 @@
 *.patch
 *.tar.gz
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+.DS_Store

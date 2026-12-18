@@ -97,9 +97,29 @@ def busy_beaver_3() -> Programme:
     )
 
 
+def write_test() -> Programme:
+    """Exercise both strokes and restore the V6.1 Studio pose in four steps."""
+    strokes = {
+        "A": Rule(1, _L, "B"),
+        "B": Rule(0, _R, "C"),
+        "C": Rule(0, _L, "D"),
+        "D": Rule(1, _R, HALT),
+    }
+    return Programme(
+        name="V6.1 write test",
+        table=TransitionTable(
+            {(state, bit): rule for state, rule in strokes.items() for bit in (0, 1)}
+        ),
+        # Studio numbers the cells 1–16. Python uses indices 0–15.
+        demo_tape=(0,) * 7 + (1,) + (0,) * 8,
+        demo_position=8,
+    )
+
+
 PROGRAMMES: tuple[Programme, ...] = (
     unary_increment(),
     unary_addition(),
     binary_increment(),
     busy_beaver_3(),
+    write_test(),
 )

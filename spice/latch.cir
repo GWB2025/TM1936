@@ -4,6 +4,8 @@ Phase 2 - the self-holding latch (design document, section 4.3; 5 V YX103)
 * Start button closes 10-30 ms; stop contact opens 200-250 ms then recloses.
 * Acceptance: operates on start, holds long after, releases on stop, and
 * stays released once stop recloses.
+* Idealised, unsuppressed coil. Use this deck only for switching logic.
+* The switch-off voltage is not a physical prediction.
 .include relay.lib
 
 Vcc vcc 0 DC 5

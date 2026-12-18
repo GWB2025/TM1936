@@ -1,5 +1,7 @@
 # The feeler gantry — build specification
 
+> **Earlier design.** The [V6.1 build record](v6.1.md) supersedes the tape, drive and feeler arrangements below. The [bridging contact prototype](../cad/Read-Head-A/README.txt) is the current read-head proposal.
+
 *Companion to `design.md` §4.2 (sixth edition). This is the document to
 sign off before modelling the read station in Studio 2.0.*
 

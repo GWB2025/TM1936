@@ -1,5 +1,7 @@
 # A Turing Machine in the Spirit of 1936
 
+> **Earlier design.** The [V6.1 build record](v6.1.md) supersedes the tape, drive and feeler arrangements below. The [bridging contact prototype](../cad/Read-Head-A/README.txt) is the current read-head proposal.
+
 **Design document — sixth edition**
 *Prepared for Gordon Brindle · August 2026*
 
